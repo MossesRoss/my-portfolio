@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mosses Ross // Digital Systems Architect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --background: #1a1a1a;
+            --foreground: #ffffff;
+            --accent: #ff0033;
+            --accent-dark: #cc0029;
+            --font-family: 'Fira Code', monospace;
+            --back-bg: #0d0d1a;
+            --back-accent: #00ffff;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--foreground);
+            font-family: var(--font-family);
+            font-size: 16px;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* 3D Scene Setup */
+        .scene {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            max-height: 600px;
+            perspective: 1500px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border: 1px solid;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(255, 0, 51, 0.3);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .card-face--front {
+             background-color: rgba(0, 0, 0, 0.7);
+             border-color: var(--accent);
+        }
+
+        .card-face--back {
+            transform: rotateY(180deg);
+            background: linear-gradient(45deg, #161625, var(--back-bg));
+            border-color: var(--back-accent);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            gap: 20%;
+        }
+
+        .back-nav {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .nav-item {
+            font-size: 2rem;
+            font-weight: 500;
+            color: var(--foreground);
+            cursor: pointer;
+            padding: 5px 10px;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        .nav-item:hover {
+            color: var(--back-accent);
+            text-shadow: 0 0 10px var(--back-accent);
+        }
+        
+        .back-content-display {
+            width: 50%;
+            height: 200px;
+            position: relative;
+        }
+        
+        .content-panel {
+            position: absolute;
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+            pointer-events: none;
+        }
+
+        .content-panel.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .content-panel h3 {
+            color: var(--back-accent);
+            margin-top: 0;
+        }
+
+        .content-panel p {
+            margin: 5px 0;
+        }
+        
+        .back-to-terminal {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        
+        .back-to-terminal:hover {
+            opacity: 1;
+        }
+        
+        .back-to-terminal svg {
+            width: 32px;
+            height: 32px;
+            fill: var(--back-accent);
+        }
+        
+        /* Main terminal container */
+        .terminal {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Terminal header */
+        .terminal-header {
+            background-color: #333;
+            padding: 8px;
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            border-bottom: 1px solid var(--accent);
+            flex-shrink: 0;
+        }
+
+        .header-button {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .red { background-color: #ff5f56; }
+        .yellow { background-color: #ffbd2e; }
+        .green { background-color: #27c93f; }
+
+        /* Main content area */
+        .terminal-body {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--background);
+        }
+
+        .terminal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .terminal-body::-webkit-scrollbar-track {
+            background: var(--background);
+        }
+
+        .terminal-body::-webkit-scrollbar-thumb {
+            background-color: var(--accent);
+            border-radius: 4px;
+        }
+        
+        #output {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* Input line */
+        .input-line {
+            display: flex;
+            align-items: center;
+        }
+
+        .prompt {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .user {
+            color: #7fdbff;
+        }
+
+        #command-input {
+            background: transparent;
+            border: none;
+            color: var(--foreground);
+            font-family: var(--font-family);
+            font-size: inherit;
+            flex-grow: 1;
+            padding-left: 10px;
+        }
+
+        #command-input:focus {
+            outline: none;
+        }
+
+        /* Cursor */
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 1.2em;
+            background-color: var(--foreground);
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            from, to { background-color: transparent; }
+            50% { background-color: var(--foreground); }
+        }
+
+        /* Links and highlights */
+        a {
+            color: var(--accent);
+            text-decoration: none;
+            transition: color 0.2s ease-in-out, text-shadow 0.2s ease-in-out;
+        }
+
+        a:hover {
+            color: var(--foreground);
+            text-shadow: 0 0 5px var(--accent);
+        }
+        
+        .command {
+            color: var(--accent);
+            font-weight: 500;
+        }
+        
+        .section-title {
+            border-bottom: 1px dashed var(--accent);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .card-face--back {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            .back-nav {
+                align-items: center;
+            }
+            .nav-item { font-size: 1.5rem; }
+            .back-content-display {
+                 width: 80%;
+                 height: 150px;
+                 text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scene">
+        <div class="card" id="card">
+            <div class="card-face card-face--front">
+                <div class="terminal">
+                    <div class="terminal-header">
+                        <div class="header-button red"></div>
+                        <div class="header-button yellow"></div>
+                        <div class="header-button green"></div>
+                    </div>
+                    <div class="terminal-body" id="terminal-body">
+                        <div id="output"></div>
+                        <div class="input-line">
+                            <span class="prompt">root@mossesross</span><span class="user">:~$</span>
+                            <input type="text" id="command-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" autofocus>
+                            <span class="cursor"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-face card-face--back">
+                <div class="back-nav">
+                    <div class="nav-item" data-content-id="back-about">About</div>
+                    <div class="nav-item" data-content-id="back-projects">Projects</div>
+                    <div class="nav-item" data-content-id="back-skills">Skills</div>
+                    <div class="nav-item" data-content-id="back-mentorship">Mentorship</div>
+                    <div class="nav-item" data-content-id="back-contact">Contact</div>
+                </div>
+                <div class="back-content-display">
+                    <div id="back-about" class="content-panel">
+                        <h3>The Architect</h3>
+                        <p>The man behind the curtain. For the full story, you could just type 'about' in the terminal... like a real pro.</p>
+                    </div>
+                     <div id="back-projects" class="content-panel">
+                        <h3>Digital Creations</h3>
+                        <p>A sample of my work. The real commit logs and deep dives are waiting for you in the terminal. You know what to do.</p>
+                    </div>
+                     <div id="back-skills" class="content-panel">
+                        <h3>The Arsenal</h3>
+                        <p>A list of acronyms. Impressive, right? The *real* power is how they're used. For details, `cat /skills`.</p>
+                    </div>
+                     <div id="back-mentorship" class="content-panel">
+                        <h3>Leveling Up Others</h3>
+                        <p>Changed some lives, wrote some code. The full story is one 'mentorship' command away.</p>
+                    </div>
+                     <div id="back-contact" class="content-panel">
+                        <h3>Get In Touch</h3>
+                        <p>Prefer a GUI? Fine.</p>
+                        <a href="https://github.com/MossesRoss/" target="_blank">GitHub</a> | <a href="https://www.linkedin.com/in/techgamemathpreneur/" target="_blank">LinkedIn</a>
+                    </div>
+                </div>
+                <div class="back-to-terminal" id="back-to-terminal">
+                    <svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm2 3v2h6V8H6zm0 4v2h4v-2H6z"/></svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const output = document.getElementById('output');
+            const commandInput = document.getElementById('command-input');
+            const terminalBody = document.getElementById('terminal-body');
+            const card = document.getElementById('card');
+            const closeButton = document.querySelector('.red.header-button');
+            const backButton = document.getElementById('back-to-terminal');
+            const navItems = document.querySelectorAll('.nav-item');
+            const contentPanels = document.querySelectorAll('.content-panel');
+            
+            let commandHistory = [];
+            let historyIndex = -1;
+
+            const commands = {
+                'help': `
+<span class="command">Available commands:</span>
+  <span class="command">about</span>        - Who is Mosses Ross?
+  <span class="command">projects</span>     - View my latest work
+  <span class="command">skills</span>       - See my technical arsenal
+  <span class="command">mentorship</span>   - My impact as a technical trainer
+  <span class="command">contact</span>      - How to reach me
+  <span class="command">clear</span>        - Clear the terminal screen
+                `,
+                'about': `
+<span class="section-title">Mosses Ross // Digital Systems Architect</span>
+I architect and build high-performance applications, from enterprise-grade scripts to engaging mobile experiences. 
+With a focus on clean code and robust systems, I turn complex problems into elegant, impactful solutions.
+I don't just write code; I engineer outcomes.
+                `,
+                'projects': `
+<span class="section-title">Featured Projects</span>
+<span class="command">1. TrackIt (Mobile App)</span>
+   <span class="prompt">></span> Description: A unique goal achievement app focusing on long-term objectives and progress reporting.
+   <span class="prompt">></span> Tech Stack: Flutter, Dart
+   <span class="prompt">></span> Status: In Development (Coming Soon)
+
+<span class="command">2. Pachai 2.0 (Game)</span>
+   <span class="prompt">></span> Description: The second iteration of a physics-based game centered around a green ball.
+   <span class="prompt">></span> Tech Stack: Unity, C#
+   <span class="prompt">></span> Link: <a href="https://mossesross.itch.io/pachai-2-0" target="_blank">mossesross.itch.io/pachai-2-0</a>
+                `,
+                'skills': `
+<span class="section-title">Core Technologies</span>
+<span class="prompt">></span> <span class="command">Languages:</span> JavaScript (ES6+), C#, Dart
+<span class="prompt">></span> <span class="command">Frameworks/Platforms:</span> Node.js, NetSuite, Flutter, Unity Engine
+<span class="prompt">></span> <span class="command">Databases:</span> Firestore, SQL
+<span class="prompt">></span> <span class="command">Tools:</span> Git, Linux, VS Code, Android Studio
+                `,
+                'mentorship': `
+<span class="section-title">Technical Training & Consulting</span>
+Beyond building applications, I am passionate about empowering the next generation of developers. 
+As a technical trainer and consultant, I've had the privilege of mentoring students who have gone on to achieve great success.
+
+<span class="command">Highlight:</span>
+<span class="prompt">></span> One of my mentees recently secured a position at <span class="command">Palo Alto Networks</span> with a compensation of 58 LPA, a testament to a rigorous and results-driven mentorship approach.
+                `,
+                'contact': `
+<span class="section-title">Get In Touch</span>
+<span class="prompt">></span> <span class="command">GitHub:</span>   <a href="https://github.com/MossesRoss/" target="_blank">github.com/MossesRoss</a>
+<span class="prompt">></span> <span class="command">LinkedIn:</span> <a href="https://www.linkedin.com/in/techgamemathpreneur/" target="_blank">linkedin.com/in/techgamemathpreneur</a>
+                `,
+                'clear': ''
+            };
+
+            const executeCommand = (cmd) => {
+                const newOutput = document.createElement('div');
+                newOutput.innerHTML = `<span class="prompt">root@mossesross</span><span class="user">:~$</span> ${cmd}`;
+                output.appendChild(newOutput);
+
+                if (cmd === 'clear') {
+                    output.innerHTML = '';
+                    return;
+                }
+
+                const resultContainer = document.createElement('div');
+                output.appendChild(resultContainer);
+                
+                const resultText = commands[cmd] || `Command not found: ${cmd}. Type 'help' for a list of commands.`;
+                
+                resultContainer.innerHTML = resultText;
+                terminalBody.scrollTop = terminalBody.scrollHeight;
+            };
+
+            commandInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const cmd = commandInput.value.trim().toLowerCase();
+                    if (cmd) {
+                        executeCommand(cmd);
+                        commandHistory.unshift(cmd);
+                        historyIndex = -1;
+                    }
+                    commandInput.value = '';
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (historyIndex < commandHistory.length - 1) {
+                        historyIndex++;
+                        commandInput.value = commandHistory[historyIndex];
+                    }
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (historyIndex > 0) {
+                        historyIndex--;
+                        commandInput.value = commandHistory[historyIndex];
+                    } else {
+                        historyIndex = -1;
+                        commandInput.value = '';
+                    }
+                }
+            });
+
+            terminalBody.addEventListener('click', () => {
+                commandInput.focus();
+            });
+
+            closeButton.addEventListener('click', () => {
+                card.classList.toggle('is-flipped');
+            });
+
+            backButton.addEventListener('click', () => {
+                card.classList.remove('is-flipped');
+            });
+            
+            navItems.forEach(item => {
+                item.addEventListener('mouseenter', () => {
+                    contentPanels.forEach(panel => panel.classList.remove('active'));
+                    const contentId = item.dataset.contentId;
+                    const activePanel = document.getElementById(contentId);
+                    if (activePanel) {
+                        activePanel.classList.add('active');
+                    }
+                });
+            });
+
+            const bootSequence = () => {
+                const welcomeMessages = [
+                    'Initializing MOSS-OS v1.0...',
+                    'Boot sequence complete. System ready.',
+                    '',
+                    'Welcome to my portfolio.',
+                    `Type '<span class="command">help</span>' to see the list of available commands.`
+                ];
+
+                welcomeMessages.forEach((msg, index) => {
+                    setTimeout(() => {
+                        output.innerHTML += `<div>${msg}</div>`;
+                        terminalBody.scrollTop = terminalBody.scrollHeight;
+                    }, index * 150);
+                });
+            };
+
+            bootSequence();
+        });
+    </script>
+</body>
+</html>
+
