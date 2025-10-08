@@ -81,10 +81,57 @@
             border-color: var(--back-accent);
             box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
             display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 30px;
+            gap: 25px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--back-accent) var(--back-bg);
+        }
+        
+        .card-face--back::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .card-face--back::-webkit-scrollbar-track {
+            background: var(--back-bg);
+        }
+
+        .card-face--back::-webkit-scrollbar-thumb {
+            background-color: var(--back-accent);
+            border-radius: 4px;
+        }
+
+        .gui-intro {
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .gui-message {
+            color: rgba(255, 255, 255, 0.7);
+            font-style: italic;
+            margin: 0 0 15px 0;
+        }
+
+        .gui-button {
+            background-color: transparent;
+            border: 1px solid var(--back-accent);
+            color: var(--back-accent);
+            padding: 8px 16px;
+            font-family: var(--font-family);
+            font-size: 0.9rem;
+            border-radius: 4px;
+            cursor: default;
+        }
+
+        .gui-main-content {
+            display: flex;
             justify-content: center;
             align-items: center;
-            padding: 40px;
             gap: 20%;
+            width: 100%;
         }
 
         .back-nav {
@@ -136,9 +183,9 @@
         }
         
         .back-to-terminal {
-            position: absolute;
-            bottom: 20px;
-            left: 20px;
+            position: static;
+            margin-top: auto;
+            padding-top: 20px;
             cursor: pointer;
             opacity: 0.7;
             transition: opacity 0.3s;
@@ -280,9 +327,8 @@
             font-weight: 700;
         }
 
-        /* Responsive design */
         @media (max-width: 768px) {
-            .card-face--back {
+            .gui-main-content {
                 flex-direction: column;
                 gap: 20px;
                 text-align: center;
@@ -321,34 +367,40 @@
                 </div>
             </div>
             <div class="card-face card-face--back">
-                <div class="back-nav">
-                    <div class="nav-item" data-content-id="back-about">About</div>
-                    <div class="nav-item" data-content-id="back-projects">Projects</div>
-                    <div class="nav-item" data-content-id="back-skills">Skills</div>
-                    <div class="nav-item" data-content-id="back-mentorship">Mentorship</div>
-                    <div class="nav-item" data-content-id="back-contact">Contact</div>
+                <div class="gui-intro">
+                    <p class="gui-message">Eww brother, you don't prefer terminal?</p>
+                    <button class="gui-button">USE GUI</button>
                 </div>
-                <div class="back-content-display">
-                    <div id="back-about" class="content-panel">
-                        <h3>The Architect</h3>
-                        <p>The man behind the curtain. For the full story, you could just type 'about' in the terminal... like a real pro.</p>
+                <div class="gui-main-content">
+                    <div class="back-nav">
+                        <div class="nav-item" data-content-id="back-about">About</div>
+                        <div class="nav-item" data-content-id="back-projects">Projects</div>
+                        <div class="nav-item" data-content-id="back-skills">Skills</div>
+                        <div class="nav-item" data-content-id="back-mentorship">Mentorship</div>
+                        <div class="nav-item" data-content-id="back-contact">Contact</div>
                     </div>
-                     <div id="back-projects" class="content-panel">
-                        <h3>Digital Creations</h3>
-                        <p>A sample of my work. The real commit logs and deep dives are waiting for you in the terminal. You know what to do.</p>
-                    </div>
-                     <div id="back-skills" class="content-panel">
-                        <h3>The Arsenal</h3>
-                        <p>A list of acronyms. Impressive, right? The *real* power is how they're used. For details, `cat /skills`.</p>
-                    </div>
-                     <div id="back-mentorship" class="content-panel">
-                        <h3>Leveling Up Others</h3>
-                        <p>Changed some lives, wrote some code. The full story is one 'mentorship' command away.</p>
-                    </div>
-                     <div id="back-contact" class="content-panel">
-                        <h3>Get In Touch</h3>
-                        <p>Prefer a GUI? Fine.</p>
-                        <a href="https://github.com/MossesRoss/" target="_blank">GitHub</a> | <a href="https://www.linkedin.com/in/techgamemathpreneur/" target="_blank">LinkedIn</a>
+                    <div class="back-content-display">
+                        <div id="back-about" class="content-panel">
+                            <h3>The Architect</h3>
+                            <p>The man behind the curtain. For the full story, you could just type 'about' in the terminal... like a real pro.</p>
+                        </div>
+                         <div id="back-projects" class="content-panel">
+                            <h3>Digital Creations</h3>
+                            <p>A sample of my work. The real commit logs and deep dives are waiting for you in the terminal. You know what to do.</p>
+                        </div>
+                         <div id="back-skills" class="content-panel">
+                            <h3>The Arsenal</h3>
+                            <p>A list of acronyms. Impressive, right? The *real* power is how they're used. For details, `cat /skills`.</p>
+                        </div>
+                         <div id="back-mentorship" class="content-panel">
+                            <h3>Leveling Up Others</h3>
+                            <p>Changed some lives, wrote some code. The full story is one 'mentorship' command away.</p>
+                        </div>
+                         <div id="back-contact" class="content-panel">
+                            <h3>Get In Touch</h3>
+                            <p>Prefer a GUI? Fine.</p>
+                            <a href="https://github.com/MossesRoss/" target="_blank">GitHub</a> | <a href="https://www.linkedin.com/in/techgamemathpreneur/" target="_blank">LinkedIn</a>
+                        </div>
                     </div>
                 </div>
                 <div class="back-to-terminal" id="back-to-terminal">
@@ -493,13 +545,19 @@ As a technical trainer and consultant, I've had the privilege of mentoring stude
                 });
             });
 
+            const setDefaultActivePanel = () => {
+                const defaultPanel = document.getElementById('back-about');
+                if (defaultPanel) {
+                    defaultPanel.classList.add('active');
+                }
+            };
+
             const bootSequence = () => {
                 const welcomeMessages = [
-                    'Initializing MOSS-OS v1.0...',
+                    'Initializing MOSS-ES v1.0...',
                     'Boot sequence complete. System ready.',
                     '',
-                    'Welcome to my portfolio.',
-                    `Type '<span class="command">help</span>' to see the list of available commands.`
+                    'Welcome to my portfolio.'
                 ];
 
                 welcomeMessages.forEach((msg, index) => {
@@ -508,11 +566,15 @@ As a technical trainer and consultant, I've had the privilege of mentoring stude
                         terminalBody.scrollTop = terminalBody.scrollHeight;
                     }, index * 150);
                 });
+                
+                setTimeout(() => {
+                   executeCommand('help');
+                }, welcomeMessages.length * 150 + 200);
             };
 
             bootSequence();
+            setDefaultActivePanel();
         });
     </script>
 </body>
 </html>
-
